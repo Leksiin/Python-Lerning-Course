@@ -16,14 +16,30 @@ def index():
         ' FROM post p JOIN user u ON p.author_id = u.id'
         ' ORDER BY created DESC'
     ).fetchall()
-    return render_template('blog/index.html', posts=posts)
+
+    rows = db.execute(
+        'SELECT pt.post_id, t.name'
+        ' FROM post_tags pt JOIN tags t ON pt.tag_id = t.id'
+        ' ORDER BY t.name'
+    ).fetchall()
+    tags_by_post = {}
+    for row in rows:
+        tags_by_post.setdefault(row['post_id'], []).append(row['name'])
+
+    all_tags = db.execute('SELECT id, name FROM tags ORDER BY name').fetchall()
+    return render_template('blog/index.html', posts=posts,
+                           tags=tags_by_post, all_tags=all_tags)
 
 @bp.route('/create', methods=('GET', 'POST'))
 @login_required
 def create():
+    db = get_db()
+    all_tags = db.execute('SELECT id, name FROM tags ORDER BY name').fetchall()
+
     if request.method == 'POST':
         title = request.form['title']
         body = request.form['body']
+        tag_ids = request.form.getlist('tags')
         error = None
 
         if not title:
@@ -32,16 +48,23 @@ def create():
         if error is not None:
             flash(error)
         else:
-            db = get_db()
-            db.execute(
+            cur = db.execute(
                 'INSERT INTO post (title, body, author_id)'
                 ' VALUES (?, ?, ?)',
                 (title, body, g.user['id'])
             )
+            post_id = cur.lastrowid
+
+            for tag_id in tag_ids:
+                db.execute(
+                    'INSERT OR IGNORE INTO post_tags (post_id, tag_id)'
+                    ' VALUES (?, ?)',
+                    (post_id, int(tag_id))
+                )
             db.commit()
             return redirect(url_for('blog.index'))
 
-    return render_template('blog/create.html')
+    return render_template('blog/create.html', all_tags=all_tags)
 
 def get_post(id, check_author=True):
     post = get_db().execute(
