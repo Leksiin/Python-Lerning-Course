@@ -1,5 +1,8 @@
-DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS likes;
+DROP TABLE IF EXISTS post_tags;
 DROP TABLE IF EXISTS post;
+DROP TABLE IF EXISTS tags;
+DROP TABLE IF EXISTS user;
 
 CREATE TABLE user (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -15,3 +18,23 @@ CREATE TABLE post (
   body TEXT NOT NULL,
   FOREIGN KEY (author_id) REFERENCES user (id)
 );
+
+CREATE TABLE tags (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE post_tags (
+  post_id INTEGER NOT NULL,
+  tag_id INTEGER NOT NULL,
+  PRIMARY KEY (post_id, tag_id),
+  FOREIGN KEY (post_id) REFERENCES post (id) ON DELETE CASCADE,
+  FOREIGN KEY (tag_id) REFERENCES tags (id) ON DELETE CASCADE
+);
+
+INSERT OR IGNORE INTO tags (name) VALUES
+    ('python'),
+    ('sqlite'),
+    ('flask'),
+    ('redis'),
+    ('learning');
