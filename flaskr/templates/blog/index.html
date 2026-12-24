@@ -20,6 +20,13 @@
         {% endif %}
       </header>
       <p class="body">{{ post['body'] }}</p>
+      {% if tags.get(post['id']) %}
+        <p class="tags">
+          {% for tag in tags.get(post['id']) %}
+            <span class="tag">#{{ tag }}</span>
+          {% endfor %}
+        </p>
+      {% endif %}
     </article>
     {% if not loop.last %}
       <hr>
