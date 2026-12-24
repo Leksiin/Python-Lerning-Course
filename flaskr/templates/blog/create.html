@@ -10,6 +10,15 @@
     <input name="title" id="title" value="{{ request.form['title'] }}" required>
     <label for="body">Body</label>
     <textarea name="body" id="body">{{ request.form['body'] }}</textarea>
+
+    <label>Tags</label>
+    {% for tag in all_tags %}
+      <label class="tag-choice">
+        <input type="checkbox" name="tags" value="{{ tag['id'] }}">
+        {{ tag['name'] }}
+      </label>
+    {% endfor %}
+
     <input type="submit" value="Save">
   </form>
 {% endblock %}
